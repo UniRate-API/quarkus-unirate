@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@8df1039502a15bceb9433410b1a100fbe190c53b # v4.5.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          # Provisions ~/.m2/settings.xml with a <server id="central"> whose
+          # credentials read from the env vars named below, and imports the
+          # GPG signing key.
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          # Wire the (empty) passphrase from the env var below so maven-gpg-plugin
+          # reads it directly instead of falling into the settings-security.xml
+          # SecDispatcher path — which newer runner Maven builds make FATAL for a
+          # passphraseless key (FileNotFoundException on settings-security.xml).
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - name: Publish to Maven Central
+        # Use the pinned Maven wrapper (3.9.9), NOT the runner's bundled Maven.
+        # Newer runner Maven builds a checksum-less Central bundle (rejected with a
+        # misleading "does NOT have a .pom file") and make the gpg passphrase path
+        # fatal — pinning Maven 3.9.9 reproduces the gate-verified good bundle.
+        run: ./mvnw -B -Prelease deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ''

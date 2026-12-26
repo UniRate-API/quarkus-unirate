@@ -1,0 +1,14 @@
+name: "UniRate"
+description: "Currency exchange rates, conversion and VAT rates from the UniRate API as an injectable client"
+metadata:
+  keywords:
+    - "unirate"
+    - "currency"
+    - "exchange-rates"
+    - "currency-converter"
+    - "forex"
+    - "vat"
+  guide: "https://unirateapi.com"
+  categories:
+    - "miscellaneous"
+  status: "preview"
